@@ -1,0 +1,27 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import type { PortfolioCategory } from '../../domain/entities/PortfolioCategory'
+import { useRepositories } from '../../../../app/providers/repositoryContext'
+import { Button } from '../../../../shared/ui/Button'
+import { ErrorState } from '../../../../shared/ui/ErrorState'
+import { LoadingState } from '../../../../shared/ui/LoadingState'
+
+/** Manages portfolio categories and subcategories against the mock taxonomy repository. */
+export function PortfolioCategoriesPage() {
+  const { portfolioCategoryRepository } = useRepositories()
+  const [categories, setCategories] = useState<PortfolioCategory[]>([])
+  const [error, setError] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  const load = async () => { setLoading(true); try { setCategories(await portfolioCategoryRepository.list()); setError(null) } catch { setError('Categories could not be loaded.') } finally { setLoading(false) } }
+  useEffect(() => { let active = true; portfolioCategoryRepository.list().then((result) => active && setCategories(result)).catch(() => active && setError('Categories could not be loaded.')).finally(() => active && setLoading(false)); return () => { active = false } }, [portfolioCategoryRepository])
+  const createCategory = async (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); const form = new FormData(event.currentTarget); await portfolioCategoryRepository.create({ name: String(form.get('name') ?? ''), slug: String(form.get('slug') ?? '') }); event.currentTarget.reset(); await load() }
+  const addSubcategory = async (category: PortfolioCategory) => { const name = window.prompt('Subcategory name'); if (!name?.trim()) return; await portfolioCategoryRepository.addSubcategory(category.id, { name: name.trim(), slug: name.trim().toLowerCase().replace(/\s+/g, '-') }); await load() }
+  const editCategory = async (category: PortfolioCategory) => { const name = window.prompt('Category name', category.name); if (!name?.trim()) return; await portfolioCategoryRepository.update(category.id, { name: name.trim(), slug: name.trim().toLowerCase().replace(/\s+/g, '-') }); await load() }
+  const editSubcategory = async (category: PortfolioCategory, subcategoryId: string, currentName: string) => { const name = window.prompt('Subcategory name', currentName); if (!name?.trim()) return; await portfolioCategoryRepository.updateSubcategory(category.id, subcategoryId, { name: name.trim(), slug: name.trim().toLowerCase().replace(/\s+/g, '-') }); await load() }
+  const removeSubcategory = async (category: PortfolioCategory, subcategoryId: string) => { await portfolioCategoryRepository.removeSubcategory(category.id, subcategoryId); await load() }
+  const archive = async (category: PortfolioCategory) => { try { await portfolioCategoryRepository.archive(category.id); await load() } catch (caught) { setError(caught instanceof Error ? caught.message : 'Category could not be archived.') } }
+
+  if (loading) return <LoadingState label="Loading categories" />
+  if (error && categories.length === 0) return <ErrorState message={error} onRetry={() => void load()} />
+  return <><div className="page-heading"><div><p className="eyebrow">Portfolio taxonomy</p><h1>Categories</h1><p className="page-description">Organize projects with reusable categories and optional subcategories.</p></div></div><form className="panel form-two-column" onSubmit={(event) => void createCategory(event)}><label className="field"><span className="field-label">Category name</span><input className="input" name="name" required /></label><label className="field"><span className="field-label">Slug</span><input className="input" name="slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" required /></label><Button type="submit">Add category</Button></form>{error ? <ErrorState message={error} onRetry={() => setError(null)} /> : null}<section className="panel"><div className="panel-heading"><h2>Managed categories</h2><span className="panel-meta">{categories.length} categories</span></div><div className="data-list">{categories.map((category) => <div className="data-row" key={category.id}><div><strong>{category.name}</strong><div className="row-meta">{category.slug} · {category.subcategories.length} subcategories · {category.status}</div>{category.subcategories.length > 0 ? <div className="row-meta">{category.subcategories.map((subcategory) => <span key={subcategory.id} className="taxonomy-chip">{subcategory.name}<Button variant="quiet" type="button" aria-label={`Edit ${subcategory.name}`} onClick={() => void editSubcategory(category, subcategory.id, subcategory.name)}>Edit</Button><Button variant="quiet" type="button" aria-label={`Delete ${subcategory.name}`} onClick={() => void removeSubcategory(category, subcategory.id)}>Delete</Button></span>)}</div> : null}</div><div className="editor-actions"><Button variant="quiet" type="button" onClick={() => void editCategory(category)}>Edit</Button><Button variant="quiet" type="button" onClick={() => void addSubcategory(category)}>+ Subcategory</Button><Button variant="quiet" type="button" disabled={category.status === 'archived'} onClick={() => void archive(category)}>Archive</Button></div></div>)}</div></section></>
+}

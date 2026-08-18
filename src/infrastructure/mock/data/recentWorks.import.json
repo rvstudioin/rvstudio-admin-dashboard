@@ -1,0 +1,42 @@
+{
+  "layout": "grid-5-editorial",
+  "recentWorks": [
+    {
+      "id": "Preweddings/disha-dishant",
+      "label": "Pre-Wedding",
+      "title": "Disha & Dishant",
+      "style": "photo-w"
+    },
+    {
+      "id": "Portrait/m49tg9kkljfg28tnzcl5",
+      "label": "Portrait",
+      "title": "Studio Series",
+      "style": "photo-p"
+    },
+    {
+      "id": "Product/emfbz49x5hqvbajxuaob",
+      "label": "Commercial",
+      "title": "Brand Identity",
+      "style": "photo-c"
+    },
+    {
+      "id": "Place/z7jxe2ytcp9kso3oeo1x",
+      "label": "Events",
+      "title": "Corporate Gala",
+      "style": "photo-e"
+    },
+    {
+      "id": "Place/yr4p0rnvm6nmpkxd5ifw",
+      "label": "Nature",
+      "title": "Gujarat Landscapes",
+      "style": "photo-n"
+    }
+  ],
+  "recentWorksSection": {
+    "eyebrow": "Recent Works",
+    "titlePrefix": "Selected ",
+    "titleEm": "Stories",
+    "viewAllLabel": "View All Work",
+    "viewAllLink": "/portfolio"
+  }
+}

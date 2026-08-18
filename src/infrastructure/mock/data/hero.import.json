@@ -1,0 +1,8 @@
+{
+  "heroSlides": [
+    { "id": 1, "publicId": "Prewedding/hetal-jasmin", "title": "Capturing Moments", "sub": "Wedding Photography", "eyebrow": "Weddings" },
+    { "id": 2, "publicId": "Carousel/ycmoxz1fcrfgyih9hnd2", "title": "Revealing Character", "sub": "Portrait Sessions", "eyebrow": "Portraits" },
+    { "id": 3, "publicId": "Carousel/b2ct3p2aacccz0lhpyxc", "title": "Building Brands", "sub": "Commercial Photography", "eyebrow": "Commercial" },
+    { "id": 4, "publicId": "Nature/weqq4psbyaqrtpkocv7r", "title": "Finding the Wild", "sub": "Nature & Landscape", "eyebrow": "Nature" }
+  ]
+}

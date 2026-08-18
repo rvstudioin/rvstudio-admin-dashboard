@@ -1,0 +1,66 @@
+# Changelog
+
+## Unreleased
+
+- Initialized the RV Studio Admin Vite foundation.
+- Added architecture, requirements, UI/UX, planning, progress, task, and bug documents.
+- Added centralized feature configuration and the first passing Vitest smoke test.
+- Started Phase 1 with responsive design tokens, admin shell styling, and shared UI primitives.
+- Fixed malformed starter CSS discovered during architecture review.
+- Completed the Phase 1 primitive set: loading, error, toast, table, and dialog.
+- Started Phase 2 with React Router boundaries, feature-aware navigation, and a routed dashboard page.
+- Added a typed module-aware navigation test and fixed mutable feature-flag configuration typing.
+- Completed Phase 2 with application providers, role permissions, and direct-route authorization boundaries.
+- Started Phase 3 with media and portfolio domain contracts, structured mock records, and tested in-memory repositories.
+- Added shared repository errors, media query pagination/filtering, usage-protected deletion, and domain use cases.
+- Completed Phase 3 with a routed repository-backed media library and portfolio usage index.
+- Started Phase 4 with batch upload lifecycle state, preview, metadata editing, and reusable media selection UI.
+- Added storage adapter integration, Cloudinary public upload configuration, persisted upload metadata, and synchronized retry use cases.
+- Started Phase 5 with portfolio categories, clients, and a repository-backed project management route.
+- Completed Phase 5 with project editing, gallery media-ID assignment, SEO validation, and public-style preview.
+- Completed Phase 6 with home composition sections, carousel media/external sources, ordering, draft save, preview, and publishing.
+- Completed Phase 7 with service/package entities, content-driven package items, pricing, publishing, and the services workspace.
+- Added the Phase 8 videos workspace with category-aware Cloudinary and external sources, thumbnails, project relationships, publishing controls, and SEO metadata.
+- Added the Phase 9 blog workspace with categories, structured articles, related projects and videos, featured media, publishing controls, and SEO metadata.
+- Added the Phase 10 people workspace with profile management, portrait references, social links, ordering, publishing controls, and SEO metadata.
+- Added the Phase 11 contact inbox with enquiry filtering, internal notes, and read/replied/archive workflow.
+- Added the Phase 12 SEO workspace with site metadata, canonical URL, robots policy, sitemap control, validation, and search preview.
+- Started Phase 13 with validated public Cloudinary configuration and deterministic mock-storage fallback.
+- Defined Phase 14 for product-flow verification, missing Home/Service/Package workflows, content authoring, taxonomy management, and browser smoke coverage.
+- Added the shared plain-text/HTML content editor to Blog, People, and Video forms with formatting controls and sanitized Portfolio preview rendering.
+- Added Service and Package editing with rich descriptions, pricing, package-item creation, and persisted item ordering.
+- Added Home section creation with section types, selected-story references, rich descriptions, and draft integration.
+- Added portfolio category/subcategory management with in-use archive protection and managed taxonomy selectors.
+- Added shell-level offline status handling with browser connectivity events and responsive mobile verification.
+- Added existing Home section editing at `/home/sections`, taxonomy edit/delete controls, and desktop route smoke verification.
+- Replaced the legacy Portfolio description field with the shared rich editor and added sanitizer regression coverage.
+- Added optional Firebase Authentication, Firestore media metadata persistence, Firebase public configuration validation, and Cloudinary response validation. The environment template now contains placeholders only.
+- Connected authenticated media upload, Firestore media fetch/update, metadata editing, and admin-only Firestore rules.
+- Added shared `contentRecords` Firestore persistence for Portfolio, Videos, Blog, Services, Packages, Contact, and People.
+- Defined Phase 15 for validated Video JSON/CSV import/export and full content data operations.
+- Added the supplied Video JSON fixture, normalized YouTube source handling, Video import/export UI, and Firestore-backed CRUD/search operations.
+- Defined Phase 16 for Video catalogue filtering, sorting, pagination, view modes, and import review.
+- Added Video catalogue search/filter/sort/pagination/view controls and editable JSON/CSV import review with explicit upload.
+- Completed Phase 16 validation with 45 passing tests, lint, production build, and browser verification.
+- Defined Phases 17-20 for Blog, Services, Testimonials, and Packages catalogue workflows before implementation.
+- Implemented Phase 17 Blog search/filter/sort/pagination, grid/list views, edit, sanitized preview, and publish/archive workflow.
+- Implemented Phase 18 Services search/filter/sort/pagination, list/grid views, and retained service/package editing workflows.
+- Added Services JSON import for six service records and services-section presentation metadata with Firebase/mock persistence.
+- Defined Phase 21 for secure Cloudinary Simple/All/Folder library discovery and Firestore synchronization.
+- Defined Phase 22 for dedicated Carousel and Recent Works management with Home integration by reference.
+- Implemented Phase 22 mock-first Carousel and Recent Works routes with management workflows and repository tests.
+- Defined Phase 23 for media-backed Carousel live preview and nine-position overlay testing.
+- Implemented Phase 23 Carousel live preview with media source selection and responsive overlay alignment.
+- Added hero JSON import for four individual Carousel items with stable IDs and Cloudinary image sources.
+- Added carousel JSON import supporting slug-based IDs, SEO fields, overlay alignment, and CTA values, and seeded the four studio carousels.
+- Extended Recent Works with tile label, title, layout style, media source, and section eyebrow/title/view-all settings, plus validated `recentWorks.json` import.
+- Added selectable Recent Works grid layouts with auto count matching and live preview, and a shared import dialog with editable JSON, CSV conversion, and JSON/CSV exports.
+- Added hero-plus-quad and single-row five-tile Recent Works layouts with readable selector labels, and stripped undefined values from Firestore writes.
+- Added the shared import dialog and JSON/CSV exports to Services, and fixed services list wrapping, headings, pagination, and grid density across breakpoints.
+- Added a dedicated Packages workspace with section title/subtitle settings and cross-service package review, leaving the service-driven package flow unchanged.
+- Added package creation, deletion, reviewed JSON/CSV import, and JSON/CSV export to the Packages workspace.
+- Added the Testimonials workspace, the About Us workspace with highlights and inline team management, and a Contact details workspace for emails, phones, addresses, and social links.
+- Added About heading parts, paragraphs, CTA, established caption, Cloudinary image resolution, and reviewed About JSON import/export.
+- Added `docs/backend-master-plan.md`, the authoritative backend architecture and API design document for the future Node.js service.
+- Added Phase 35 documented API integration review, an opt-in centralized `ApiClient`, transport/error tests, and complete API classification and schema-difference reports without changing mock, Firebase, Cloudinary, domain, or UI behavior.
+- Added the opt-in `AdminApiService` for the documented admin endpoint surface and `VITE_API_MODE=api` configuration. Existing mock/Firebase repository and Cloudinary behavior remains the default; no provisional DTO is mapped into frontend domain entities.
