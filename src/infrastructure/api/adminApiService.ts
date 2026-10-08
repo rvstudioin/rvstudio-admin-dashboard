@@ -76,6 +76,11 @@ export class AdminApiService {
     return this.client.request<TResponse>('/admin/media/upload-signature', { method: 'POST', body })
   }
 
+  /** Lists server-validated usages for a media asset. */
+  mediaUsage<T>(id: string): Promise<ApiResponse<T[]>> {
+    return this.client.request<T[]>(`/admin/media/${encodeURIComponent(id)}/usage`)
+  }
+
   /** Reads a singleton admin resource. */
   getSingleton<T>(path: string): Promise<ApiResponse<T>> {
     return this.client.request<T>(path)

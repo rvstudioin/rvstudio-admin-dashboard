@@ -178,6 +178,12 @@
 - [x] Add dedicated Carousel list/add/edit route with a maximum of 10 active records.
 - [x] Add Carousel title, subtitle, keyword, description, source, overlay alignment, CTA, lifecycle, search, and status controls.
 - [x] Import attached `hero.json` as four individual Carousel records using stable hero IDs.
+
+## Phase 37: API Login Connectivity
+
+- [x] Add configurable Vite proxy support for local API-mode login.
+- [x] Use same-origin `/api/v1` API configuration in the local environment template.
+- [ ] Verify browser login against the running backend credentials.
 - [x] Add dedicated Recent Works list/edit route with Portfolio references and keyboard reorder controls.
 - [ ] Integrate Carousel and Recent Works references into Home composition.
 - [x] Add mock repository tests and production/lint validation.
@@ -293,6 +299,8 @@
 - [x] Record Phase 36 design, scope, and acceptance criteria.
 - [x] Add explicit API mode configuration with safe mock/Firebase default.
 - [x] Add feature-owned API service methods on the existing `ApiClient`.
-- [ ] Add only exact repository adapters; leave provisional operations on current adapters.
+- [x] Add exact API repository adapters for Media, Portfolio, Carousel, Videos, Blog, People, and Testimonials; leave incomplete operations on current adapters.
 - [x] Add mocked API service/repository tests.
 - [x] Validate API service tests, build, lint, and rollback-safe provider behavior.
+- [x] Add centralized API and Firestore operation logging without logging request payloads or credentials.
+- [x] Add API-mode JWT login and session token handling without hardcoded credentials.

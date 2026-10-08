@@ -2,7 +2,15 @@
 import type { MediaAsset, MediaStatus } from '../entities/MediaAsset'
 import type { PaginatedResult } from '../../../../core/types/pagination'
 
-export type MediaAssetDraft = Omit<MediaAsset, 'id' | 'createdAt' | 'updatedAt'>
+export type MediaAssetDraft = Omit<MediaAsset, 'id' | 'createdAt' | 'updatedAt'> & {
+  slug?: string
+  description?: string
+  publicId?: string
+  resourceType?: MediaAsset['resourceType']
+  folder?: string
+  featured?: boolean
+  sortOrder?: number
+}
 
 export type MediaAssetSortField = 'title' | 'createdAt' | 'updatedAt' | 'fileSize'
 

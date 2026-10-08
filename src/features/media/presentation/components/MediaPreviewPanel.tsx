@@ -3,5 +3,17 @@ import type { MediaAsset } from '../../domain/entities/MediaAsset'
 
 /** Renders an image or video preview while preserving descriptive media text. */
 export function MediaPreviewPanel({ asset }: { asset: MediaAsset }) {
-  return <div className="media-preview">{asset.type === 'video' ? <video controls preload="metadata" src={asset.secureUrl} aria-label={asset.title} /> : <img src={asset.secureUrl} alt={asset.altText || asset.title} />}<div><strong>{asset.title}</strong><small>{asset.filename} · {asset.format.toUpperCase()}</small></div></div>
+  const src = asset.secureUrl || asset.thumbnailUrl || ''
+
+  return (
+    <div className="media-preview">
+      {asset.type === 'video'
+        ? <video controls preload="metadata" src={src} aria-label={asset.title} />
+        : <img src={src} alt={asset.altText || asset.title} />}
+      <div>
+        <strong>{asset.title}</strong>
+        <small>{asset.filename || 'External media'} · {(asset.format || 'URL').toUpperCase()}</small>
+      </div>
+    </div>
+  )
 }

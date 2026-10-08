@@ -64,3 +64,10 @@
 - Added `docs/backend-master-plan.md`, the authoritative backend architecture and API design document for the future Node.js service.
 - Added Phase 35 documented API integration review, an opt-in centralized `ApiClient`, transport/error tests, and complete API classification and schema-difference reports without changing mock, Firebase, Cloudinary, domain, or UI behavior.
 - Added the opt-in `AdminApiService` for the documented admin endpoint surface and `VITE_API_MODE=api` configuration. Existing mock/Firebase repository and Cloudinary behavior remains the default; no provisional DTO is mapped into frontend domain entities.
+- Added API repositories for Media, Portfolio projects, Carousel, Videos, Blog, People, Testimonials, About, and SEO in explicit API mode while retaining Firebase/mock implementations as fallbacks.
+- Routed documented Services, Packages, and Recent Works CRUD operations through API repositories in explicit API mode; retained fallback adapters only for undocumented section configuration operations.
+- Routed documented Contact inbox and contact-detail operations through the API in explicit API mode; retained the existing adapter only for the unavailable admin enquiry-create operation.
+- Added centralized, payload-free API and Firestore data-access logging with development defaults and an explicit production opt-in.
+- Added API-mode backend login and session-token handling so real API repositories authenticate without Firebase or a hardcoded browser token.
+- Routed local API-mode requests through a configurable Vite proxy to prevent browser login connectivity failures caused by direct cross-origin requests.
+- Preserved HTTP status codes in API failure logs so authentication errors can be distinguished from unreachable API failures.

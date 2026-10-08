@@ -6,27 +6,46 @@ import type { MediaStorageService, MediaUploadInput, UploadProgressCallback } fr
 type UploadMediaAssetOptions = {
   title?: string
   altText?: string
+  description?: string
+  slug?: string
+  folder?: string
+  status?: MediaAsset['status']
+  featured?: boolean
+  sortOrder?: number
   tags?: string[]
   onProgress?: UploadProgressCallback
+}
+
+function toSlug(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 120) || 'media-item'
 }
 
 /** Uploads media through a storage adapter and persists its metadata through the repository. */
 export async function uploadMediaAsset(storage: MediaStorageService, repository: MediaAssetRepository, input: MediaUploadInput, options: UploadMediaAssetOptions = {}): Promise<MediaAsset> {
   const stored = await storage.upload(input, options.onProgress)
+  const title = options.title ?? input.filename
+  const slug = toSlug(options.slug ?? title)
   const draft: MediaAssetDraft = {
     type: stored.resourceType,
     filename: input.filename,
-    title: options.title ?? input.filename,
-    altText: options.altText ?? options.title ?? input.filename,
+    title,
+    slug,
+    altText: options.altText ?? title,
+    description: options.description,
     tags: options.tags ?? [],
     secureUrl: stored.secureUrl,
     thumbnailUrl: stored.thumbnailUrl,
+    publicId: stored.publicId,
+    resourceType: stored.resourceType,
     width: stored.width,
     height: stored.height,
     duration: stored.duration,
     format: stored.format,
     fileSize: stored.bytes,
-    status: 'draft',
+    folder: options.folder,
+    status: options.status ?? 'draft',
+    featured: options.featured ?? false,
+    sortOrder: options.sortOrder ?? 0,
   }
   return repository.create(draft)
 }

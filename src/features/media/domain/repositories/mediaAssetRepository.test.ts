@@ -30,4 +30,31 @@ describe('MockMediaAssetRepository', () => {
     await expect(repository.delete('media-1')).rejects.toBeInstanceOf(ConflictError)
     await expect(repository.getById('media-1')).resolves.not.toBeNull()
   })
+
+  it('normalizes new media drafts with a generated slug and Cloudinary metadata', async () => {
+    const repository = new MockMediaAssetRepository(initialMediaAssets)
+
+    const created = await repository.create({
+      type: 'image',
+      filename: 'Summer Portrait.jpg',
+      title: 'Summer Portrait',
+      altText: 'Summer portrait',
+      description: 'A warm portrait from summer',
+      tags: [],
+      secureUrl: 'https://res.cloudinary.com/demo/image/upload/summer-portrait.jpg',
+      thumbnailUrl: 'https://res.cloudinary.com/demo/image/upload/c_thumb,w_480/summer-portrait.jpg',
+      publicId: 'summer-portrait',
+      resourceType: 'image',
+      format: 'jpg',
+      fileSize: 12345,
+      status: 'draft',
+      folder: 'portraits',
+      featured: true,
+      sortOrder: 1,
+    })
+
+    expect(created.slug).toBe('summer-portrait')
+    expect(created.publicId).toBe('summer-portrait')
+    expect(created.folder).toBe('portraits')
+  })
 })

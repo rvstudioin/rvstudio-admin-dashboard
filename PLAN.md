@@ -178,6 +178,11 @@ Build feature-oriented routing, providers, permissions-ready navigation, and mod
 
 - Add a dedicated Packages route listing every package across services.
 - Add packages section title and subtitle configuration persisted with the content store.
+
+## Phase 37: API Login Connectivity
+
+- Route local API-mode requests through a configurable Vite development proxy.
+- Preserve absolute API base URLs for deployed environments.
 - Preserve the existing service-driven package creation and editing flow.
 
 ## Phase 29: Packages CRUD and Data Exchange

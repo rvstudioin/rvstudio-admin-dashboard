@@ -6,6 +6,7 @@ import { RepositoryProvider } from './RepositoryProvider'
 import { appConfig } from '../config/appConfig'
 import { createFirebaseClient } from '../../infrastructure/firebase/firebaseClient'
 import { FirebaseAuthProvider } from './FirebaseAuthProvider'
+import { ApiAuthProvider } from './ApiAuthProvider'
 
 const defaultSession: UserSession = {
   userId: 'mock-admin',
@@ -25,5 +26,8 @@ export function AppProviders({ children }: PropsWithChildren) {
   }, [])
 
   const firebaseClient = useMemo(() => appConfig.firebase ? createFirebaseClient(appConfig.firebase) : null, [])
-  return <AppContext.Provider value={value}><RepositoryProvider>{firebaseClient ? <FirebaseAuthProvider client={firebaseClient}>{children}</FirebaseAuthProvider> : children}</RepositoryProvider></AppContext.Provider>
+  const protectedChildren = appConfig.api.mode === 'api' && appConfig.api.baseUrl
+    ? <ApiAuthProvider baseUrl={appConfig.api.baseUrl}>{children}</ApiAuthProvider>
+    : firebaseClient ? <FirebaseAuthProvider client={firebaseClient}>{children}</FirebaseAuthProvider> : children
+  return <AppContext.Provider value={value}><RepositoryProvider>{protectedChildren}</RepositoryProvider></AppContext.Provider>
 }

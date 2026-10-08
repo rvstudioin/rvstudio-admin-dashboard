@@ -7,6 +7,10 @@ service cloud.firestore {
         && request.auth.token.email == 'rvstudioin@gmail.com';
     }
 
+    match /media/{assetId} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
     match /mediaAssets/{assetId} {
       allow read, create, update, delete: if isAdmin();
     }

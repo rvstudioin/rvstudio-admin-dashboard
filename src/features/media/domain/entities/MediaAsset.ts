@@ -7,16 +7,23 @@ export type MediaAsset = {
   type: MediaType
   filename: string
   title: string
+  slug?: string
   altText: string
+  description?: string
   tags: string[]
   secureUrl: string
   thumbnailUrl: string
+  publicId?: string
+  resourceType?: MediaType
   width?: number
   height?: number
   duration?: number
   format: string
   fileSize: number
+  folder?: string
   status: MediaStatus
+  featured?: boolean
+  sortOrder?: number
   createdAt: string
   updatedAt: string
 }

@@ -40,10 +40,18 @@ import { FirestoreTestimonialRepository } from '../../infrastructure/firebase/Fi
 import { MockTestimonialRepository } from '../../features/testimonials/data/repositories/MockTestimonialRepository'
 import { initialTestimonials } from '../../infrastructure/mock/data/testimonials'
 import { FirestoreAboutRepository } from '../../infrastructure/firebase/FirestoreAboutRepository'
+import { FirestoreSeoRepository } from '../../infrastructure/firebase/FirestoreSeoRepository'
 import { MockAboutRepository } from '../../features/about/data/repositories/MockAboutRepository'
 import { createInitialCarousels, createInitialRecentWorks } from '../../infrastructure/mock/data/carousel'
 import { ApiClient } from '../../infrastructure/api/apiClient'
 import { AdminApiService } from '../../infrastructure/api/adminApiService'
+import { getApiAccessToken } from '../../infrastructure/api/apiSession'
+import { ApiVideoRepository } from '../../infrastructure/api/ApiVideoRepository'
+import { ApiBlogRepository, ApiPeopleRepository, ApiTestimonialRepository } from '../../infrastructure/api/ApiEditorialRepositories'
+import { ApiCarouselRepository, ApiMediaAssetRepository, ApiPortfolioProjectRepository } from '../../infrastructure/api/ApiContentRepositories'
+import { ApiAboutRepository, ApiContactRepository, ApiSeoRepository } from '../../infrastructure/api/ApiSettingsRepositories'
+import { ApiServiceRepository } from '../../infrastructure/api/ApiServiceRepository'
+import { ApiRecentWorksRepository } from '../../infrastructure/api/ApiRecentWorksRepository'
 
 /** Supplies mock repositories through an application boundary replaceable by future adapters. */
 export function RepositoryProvider({ children }: PropsWithChildren) {
@@ -63,7 +71,7 @@ export function RepositoryProvider({ children }: PropsWithChildren) {
     const blogRepository = contentStore ? new FirestoreBlogRepository(contentStore, initialBlogCategories) : new MockBlogRepository(initialBlogArticles, initialBlogCategories)
     const peopleRepository = contentStore ? new FirestorePeopleRepository(contentStore) : new MockPeopleRepository(initialPeople)
     const contactRepository = contentStore ? new FirestoreContactRepository(contentStore) : new MockContactRepository(initialContactEnquiries)
-    const seoRepository = new MockSeoRepository(initialSeoSettings)
+    const seoRepository = contentStore ? new FirestoreSeoRepository(contentStore) : new MockSeoRepository(initialSeoSettings)
     const testimonialRepository = contentStore ? new FirestoreTestimonialRepository(contentStore) : new MockTestimonialRepository(initialTestimonials)
     const aboutRepository = contentStore ? new FirestoreAboutRepository(contentStore) : new MockAboutRepository()
     const carouselRepository = contentStore ? new FirestoreCarouselRepository(contentStore) : new MockCarouselRepository(createInitialCarousels(appConfig.cloudinary.cloudName || 'demo'))
@@ -72,9 +80,22 @@ export function RepositoryProvider({ children }: PropsWithChildren) {
       ? new CloudinaryMediaStorageService(appConfig.cloudinary)
       : new MockMediaStorageService()
     const adminApiService = appConfig.api.mode === 'api' && appConfig.api.baseUrl
-      ? new AdminApiService(new ApiClient({ baseUrl: appConfig.api.baseUrl, getToken: () => firebaseClient?.auth.currentUser?.getIdToken() ?? null }))
+      ? new AdminApiService(new ApiClient({ baseUrl: appConfig.api.baseUrl, getToken: appConfig.api.mode === 'api' ? getApiAccessToken : () => firebaseClient?.auth.currentUser?.getIdToken() ?? null }))
       : null
-    return { mediaRepository, portfolioRepository, portfolioCategories: initialPortfolioCategories, portfolioClients: initialPortfolioClients, portfolioCategoryRepository, homeRepository, serviceRepository, testimonialRepository, aboutRepository, videoRepository, blogRepository, peopleRepository, contactRepository, seoRepository, carouselRepository, recentWorksRepository, adminApiService, uploadMedia: (input: Parameters<typeof uploadMediaAsset>[2], options?: Parameters<typeof uploadMediaAsset>[3]) => uploadMediaAsset(storage, mediaRepository, input, options) }
+    const apiVideoRepository = adminApiService ? new ApiVideoRepository(adminApiService) : null
+    const apiBlogRepository = adminApiService ? new ApiBlogRepository(adminApiService) : null
+    const apiPeopleRepository = adminApiService ? new ApiPeopleRepository(adminApiService) : null
+    const apiTestimonialRepository = adminApiService ? new ApiTestimonialRepository(adminApiService) : null
+    const apiMediaRepository = adminApiService ? new ApiMediaAssetRepository(adminApiService) : null
+    const apiPortfolioRepository = adminApiService ? new ApiPortfolioProjectRepository(adminApiService) : null
+    const apiCarouselRepository = adminApiService ? new ApiCarouselRepository(adminApiService) : null
+    const apiAboutRepository = adminApiService ? new ApiAboutRepository(adminApiService) : null
+    const apiSeoRepository = adminApiService ? new ApiSeoRepository(adminApiService) : null
+    const apiContactRepository = adminApiService ? new ApiContactRepository(adminApiService, contactRepository) : null
+    const apiServiceRepository = adminApiService ? new ApiServiceRepository(adminApiService, serviceRepository) : null
+    const apiRecentWorksRepository = adminApiService ? new ApiRecentWorksRepository(adminApiService, recentWorksRepository) : null
+    const selectedMediaRepository = apiMediaRepository ?? mediaRepository
+    return { mediaRepository: selectedMediaRepository, portfolioRepository: apiPortfolioRepository ?? portfolioRepository, portfolioCategories: initialPortfolioCategories, portfolioClients: initialPortfolioClients, portfolioCategoryRepository, homeRepository, serviceRepository: apiServiceRepository ?? serviceRepository, testimonialRepository: apiTestimonialRepository ?? testimonialRepository, aboutRepository: apiAboutRepository ?? aboutRepository, videoRepository: apiVideoRepository ?? videoRepository, blogRepository: apiBlogRepository ?? blogRepository, peopleRepository: apiPeopleRepository ?? peopleRepository, contactRepository: apiContactRepository ?? contactRepository, seoRepository: apiSeoRepository ?? seoRepository, carouselRepository: apiCarouselRepository ?? carouselRepository, recentWorksRepository: apiRecentWorksRepository ?? recentWorksRepository, adminApiService, uploadMedia: (input: Parameters<typeof uploadMediaAsset>[2], options?: Parameters<typeof uploadMediaAsset>[3]) => uploadMediaAsset(storage, selectedMediaRepository, input, options) }
   }, [])
 
   return <RepositoryContext.Provider value={value}>{children}</RepositoryContext.Provider>

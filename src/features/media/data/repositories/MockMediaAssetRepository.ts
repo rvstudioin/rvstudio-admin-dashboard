@@ -41,7 +41,8 @@ export class MockMediaAssetRepository implements MediaAssetRepository {
 
   async create(draft: MediaAssetDraft): Promise<MediaAsset> {
     const now = new Date().toISOString()
-    const asset: MediaAsset = { ...draft, id: `media-${Date.now()}`, createdAt: now, updatedAt: now, tags: [...draft.tags] }
+    const normalized = this.normalizeDraft(draft)
+    const asset: MediaAsset = { ...normalized, id: `media-${Date.now()}`, createdAt: now, updatedAt: now, tags: [...normalized.tags] }
     this.assets.push(asset)
     return this.clone(asset)
   }
@@ -49,7 +50,8 @@ export class MockMediaAssetRepository implements MediaAssetRepository {
   async update(id: string, changes: Partial<MediaAssetDraft>): Promise<MediaAsset> {
     const index = this.assets.findIndex((asset) => asset.id === id)
     if (index < 0) throw new NotFoundError('Media asset not found')
-    const updated: MediaAsset = { ...this.assets[index], ...changes, tags: changes.tags ? [...changes.tags] : this.assets[index].tags, updatedAt: new Date().toISOString() }
+    const merged = this.normalizeDraft({ ...this.assets[index], ...changes })
+    const updated: MediaAsset = { ...this.assets[index], ...merged, tags: merged.tags ? [...merged.tags] : this.assets[index].tags, updatedAt: new Date().toISOString() }
     this.assets[index] = updated
     return this.clone(updated)
   }
@@ -74,6 +76,27 @@ export class MockMediaAssetRepository implements MediaAssetRepository {
     const field = query.sortBy ?? 'updatedAt'
     const direction = query.sortDirection === 'asc' ? 1 : -1
     return String(first[field]).localeCompare(String(second[field]), undefined, { numeric: true }) * direction
+  }
+
+  private normalizeDraft(draft: MediaAssetDraft): MediaAssetDraft {
+    const title = draft.title?.trim() || draft.filename?.trim() || 'Untitled media'
+    const filenameBase = draft.filename?.trim().replace(/\.[^/.]+$/, '') ?? title
+    const baseSlug = (draft.slug ?? filenameBase ?? title).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'media-item'
+    const tagList = (draft.tags ?? []).map((tag) => tag.trim()).filter(Boolean)
+    return {
+      ...draft,
+      title,
+      slug: baseSlug,
+      altText: draft.altText?.trim() || title,
+      description: draft.description ?? '',
+      tags: tagList,
+      publicId: draft.publicId ?? baseSlug,
+      resourceType: draft.resourceType ?? draft.type,
+      folder: draft.folder ?? 'general',
+      featured: Boolean(draft.featured),
+      sortOrder: draft.sortOrder ?? 0,
+      status: draft.status ?? 'draft',
+    }
   }
 
   private clone(asset: MediaAsset): MediaAsset {

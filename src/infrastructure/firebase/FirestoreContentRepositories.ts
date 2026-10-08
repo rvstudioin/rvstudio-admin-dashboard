@@ -20,17 +20,17 @@ export class FirestoreVideoRepository implements VideoRepository {
   private readonly content: FirestoreContentStore
   private readonly categories: VideoCategory[]
   constructor(content: FirestoreContentStore, categories: VideoCategory[] = []) { this.content = content; this.categories = categories }
-  async list(status?: VideoStatus): Promise<Video[]> { return this.content.list<Video>('video', status) }
-  async listCategories(): Promise<VideoCategory[]> { const records = await this.content.list<VideoCategory>('video-category'); return records.length > 0 ? records : this.categories.map((category) => ({ ...category })) }
-  async createCategory(category: Omit<VideoCategory, 'id'>): Promise<VideoCategory> { return this.content.create('video-category', category, category.name) as Promise<VideoCategory> }
-  async create(draft: VideoDraft): Promise<Video> { return this.content.create('video', { ...draft, updatedAt: new Date().toISOString() } as VideoDraft & { updatedAt: string }, draft.title, draft.status) as Promise<Video> }
-  async update(id: string, changes: Partial<VideoDraft>): Promise<Video> { const current = await this.getById(id); return this.content.update('video', id, { ...current, ...changes, updatedAt: new Date().toISOString() }, String(changes.title ?? current.title), String(changes.status ?? current.status)) as Promise<Video> }
+  async list(status?: VideoStatus): Promise<Video[]> { return this.content.list<Video>('Video', status) }
+  async listCategories(): Promise<VideoCategory[]> { const records = await this.content.list<VideoCategory>('VideoCategory'); return records.length > 0 ? records : this.categories.map((category) => ({ ...category })) }
+  async createCategory(category: Omit<VideoCategory, 'id'>): Promise<VideoCategory> { return this.content.create('VideoCategory', category, category.name) as Promise<VideoCategory> }
+  async create(draft: VideoDraft): Promise<Video> { return this.content.create('Video', { ...draft, updatedAt: new Date().toISOString() } as VideoDraft & { updatedAt: string }, draft.title, draft.status) as Promise<Video> }
+  async update(id: string, changes: Partial<VideoDraft>): Promise<Video> { const current = await this.getById(id); return this.content.update('Video', id, { ...current, ...changes, updatedAt: new Date().toISOString() }, String(changes.title ?? current.title), String(changes.status ?? current.status)) as Promise<Video> }
   async publish(id: string): Promise<Video> { return this.update(id, { status: 'published' }) }
   async archive(id: string): Promise<Video> { return this.update(id, { status: 'archived' }) }
-  async getById(id: string): Promise<Video> { const record = await this.content.getById<Video>('video', id); if (!record) throw new Error('Video not found'); return record }
-  async search(name: string): Promise<Video[]> { return this.content.list<Video>('video', undefined, name) }
-  async delete(id: string): Promise<void> { await this.content.remove('video', id) }
-  async importMany(videos: Video[]): Promise<Video[]> { return Promise.all(videos.map((video) => this.content.put('video', video.id, video, video.title, video.status))) }
+  async getById(id: string): Promise<Video> { const record = await this.content.getById<Video>('Video', id); if (!record) throw new Error('Video not found'); return record }
+  async search(name: string): Promise<Video[]> { return this.content.list<Video>('Video', undefined, name) }
+  async delete(id: string): Promise<void> { await this.content.remove('Video', id) }
+  async importMany(videos: Video[]): Promise<Video[]> { return Promise.all(videos.map((video) => this.content.put('Video', video.id, video, video.title, video.status))) }
 }
 
 /** Provides Firestore CRUD, ID lookup, status filtering, and name search for blog records. */
@@ -38,16 +38,16 @@ export class FirestoreBlogRepository implements BlogRepository {
   private readonly content: FirestoreContentStore
   private readonly categories: BlogCategory[]
   constructor(content: FirestoreContentStore, categories: BlogCategory[] = []) { this.content = content; this.categories = categories }
-  async list(status?: BlogArticleStatus): Promise<BlogArticle[]> { return this.content.list<BlogArticle>('blog', status) }
-  async listCategories(): Promise<BlogCategory[]> { const records = await this.content.list<BlogCategory>('blog-category'); return records.length > 0 ? records : this.categories.map((category) => ({ ...category })) }
-  async createCategory(category: Omit<BlogCategory, 'id'>): Promise<BlogCategory> { return this.content.create('blog-category', category, category.name) as Promise<BlogCategory> }
-  async create(draft: BlogArticleDraft): Promise<BlogArticle> { return this.content.create('blog', { ...draft, updatedAt: new Date().toISOString() } as BlogArticleDraft & { updatedAt: string }, draft.title, draft.status) as Promise<BlogArticle> }
-  async update(id: string, changes: Partial<BlogArticleDraft>): Promise<BlogArticle> { const current = await this.getById(id); return this.content.update('blog', id, { ...current, ...changes, updatedAt: new Date().toISOString() }, String(changes.title ?? current.title), String(changes.status ?? current.status)) as Promise<BlogArticle> }
+  async list(status?: BlogArticleStatus): Promise<BlogArticle[]> { return this.content.list<BlogArticle>('Blog', status) }
+  async listCategories(): Promise<BlogCategory[]> { const records = await this.content.list<BlogCategory>('BlogCategory'); return records.length > 0 ? records : this.categories.map((category) => ({ ...category })) }
+  async createCategory(category: Omit<BlogCategory, 'id'>): Promise<BlogCategory> { return this.content.create('BlogCategory', category, category.name) as Promise<BlogCategory> }
+  async create(draft: BlogArticleDraft): Promise<BlogArticle> { return this.content.create('Blog', { ...draft, updatedAt: new Date().toISOString() } as BlogArticleDraft & { updatedAt: string }, draft.title, draft.status) as Promise<BlogArticle> }
+  async update(id: string, changes: Partial<BlogArticleDraft>): Promise<BlogArticle> { const current = await this.getById(id); return this.content.update('Blog', id, { ...current, ...changes, updatedAt: new Date().toISOString() }, String(changes.title ?? current.title), String(changes.status ?? current.status)) as Promise<BlogArticle> }
   async publish(id: string): Promise<BlogArticle> { return this.update(id, { status: 'published', publishedAt: new Date().toISOString() }) }
   async archive(id: string): Promise<BlogArticle> { return this.update(id, { status: 'archived' }) }
-  async getById(id: string): Promise<BlogArticle> { const record = await this.content.getById<BlogArticle>('blog', id); if (!record) throw new Error('Blog article not found'); return record }
-  async search(name: string): Promise<BlogArticle[]> { return this.content.list<BlogArticle>('blog', undefined, name) }
-  async delete(id: string): Promise<void> { await this.content.remove('blog', id) }
+  async getById(id: string): Promise<BlogArticle> { const record = await this.content.getById<BlogArticle>('Blog', id); if (!record) throw new Error('Blog article not found'); return record }
+  async search(name: string): Promise<BlogArticle[]> { return this.content.list<BlogArticle>('Blog', undefined, name) }
+  async delete(id: string): Promise<void> { await this.content.remove('Blog', id) }
 }
 
 /** Provides Firestore CRUD, ID lookup, status filtering, and name search for people records. */

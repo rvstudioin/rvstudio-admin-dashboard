@@ -14,6 +14,8 @@ import { MediaMetadataPanel } from '../components/MediaMetadataPanel'
 import { MediaPicker } from '../components/MediaPicker'
 import { MediaPreviewPanel } from '../components/MediaPreviewPanel'
 import { MediaUploadPanel } from '../components/MediaUploadPanel'
+import { deleteMediaAsset } from '../../domain/usecases/DeleteMediaAsset'
+import { createExternalMediaAsset } from '../../domain/usecases/CreateExternalMediaAsset'
 
 const pageSize = 8
 
@@ -31,6 +33,7 @@ export function MediaLibraryPage() {
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [selectedId, setSelectedId] = useState<string>()
+  const [selectedAsset, setSelectedAsset] = useState<MediaAsset | null>(null)
 
   useEffect(() => {
     let active = true
@@ -47,6 +50,32 @@ export function MediaLibraryPage() {
       .finally(() => active && setLoading(false))
     return () => { active = false }
   }, [mediaRepository, page, reloadKey, search, status, type])
+
+  useEffect(() => {
+    if (!selectedId) {
+      setSelectedAsset(null)
+      return
+    }
+
+    const match = assets.find((asset) => asset.id === selectedId)
+    if (match) {
+      setSelectedAsset(match)
+      return
+    }
+
+    let active = true
+    mediaRepository.getById(selectedId)
+      .then((asset) => {
+        if (active) setSelectedAsset(asset)
+      })
+      .catch(() => {
+        if (active) setSelectedAsset(null)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [assets, mediaRepository, selectedId])
 
   const updateSearch = (value: string) => {
     setLoading(true)
@@ -76,6 +105,16 @@ export function MediaLibraryPage() {
     setReloadKey((current) => current + 1)
   }
 
+  const handleDelete = async (assetId: string) => {
+    const asset = assets.find((item) => item.id === assetId)
+    if (!asset) return
+    const confirmed = window.confirm(`Delete “${asset.title}”? This action cannot be undone.`)
+    if (!confirmed) return
+    await deleteMediaAsset(mediaRepository, assetId)
+    setSelectedId(undefined)
+    setReloadKey((current) => current + 1)
+  }
+
   return (
     <>
       <div className="page-heading">
@@ -87,17 +126,42 @@ export function MediaLibraryPage() {
         <label className="field"><span className="field-label">Type</span><select className="input" value={type ?? ''} onChange={(event) => updateType(event.target.value ? event.target.value as MediaType : undefined)}><option value="">All types</option><option value="image">Images</option><option value="video">Videos</option></select></label>
         <label className="field"><span className="field-label">Status</span><select className="input" value={status} onChange={(event) => updateStatus(event.target.value as MediaStatus | 'all')}><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select></label>
       </section>
-      <MediaUploadPanel onPersist={(input, onProgress) => uploadMedia(input, { onProgress })} />
+      <MediaUploadPanel
+        onPersist={(input, onProgress) => uploadMedia(input, { onProgress }).then((asset) => {
+          setReloadKey((current) => current + 1)
+          setSelectedId(asset.id)
+          return asset
+        })}
+        onAddLink={async (input) => {
+          const asset = await createExternalMediaAsset(mediaRepository, input)
+          setReloadKey((current) => current + 1)
+          setSelectedId(asset.id)
+          return asset
+        }}
+      />
       <section className="panel media-results" aria-live="polite">
         <div className="panel-heading"><h2>{total} assets</h2><span className="panel-meta">Page {page} of {Math.max(totalPages, 1)}</span></div>
         {loading ? <LoadingState label="Loading media library" /> : error ? <ErrorState message={error} onRetry={retry} /> : assets.length === 0 ? <EmptyState title="No media found">Try a different search or filter.</EmptyState> : <DataTable caption="Media assets" columns={[{ key: 'title', header: 'Asset', render: (asset) => <><strong>{asset.title}</strong><small>{asset.filename}</small></> }, { key: 'type', header: 'Type', render: (asset) => asset.type }, { key: 'tags', header: 'Tags', render: (asset) => asset.tags.join(', ') || '—' }, { key: 'status', header: 'Status', render: (asset) => <StatusBadge tone={asset.status === 'published' ? 'published' : 'draft'}>{asset.status}</StatusBadge> }, { key: 'actions', header: 'Actions', render: (asset) => <Button variant="quiet" type="button" onClick={() => setSelectedId(asset.id)}>Preview</Button> }]} rows={assets} />}
         <div className="pagination"><Button variant="quiet" type="button" disabled={page <= 1} onClick={() => changePage(page - 1)}>Previous</Button><span>Showing {assets.length} of {total}</span><Button variant="quiet" type="button" disabled={page >= totalPages} onClick={() => changePage(page + 1)}>Next</Button></div>
       </section>
-      {selectedId ? (() => {
-        const selectedAsset = assets.find((asset) => asset.id === selectedId)
-        if (!selectedAsset) return null
-        return <div className="media-detail-grid"><MediaPreviewPanel asset={selectedAsset} /><MediaMetadataPanel key={selectedAsset.id} asset={selectedAsset} onSave={async (changes) => { await mediaRepository.update(selectedAsset.id, changes); setReloadKey((current) => current + 1) }} /><MediaPicker assets={assets} selectedId={selectedId} onSelect={(asset) => setSelectedId(asset.id)} /></div>
-      })() : null}
+      {selectedAsset ? (
+        <div className="media-detail-grid">
+          <MediaPreviewPanel asset={selectedAsset} />
+          <div className="panel">
+            <div className="panel-heading"><h2>Asset actions</h2></div>
+            <Button type="button" variant="quiet" onClick={() => void handleDelete(selectedAsset.id)}>Delete media</Button>
+            <MediaMetadataPanel
+              key={selectedAsset.id}
+              asset={selectedAsset}
+              onSave={async (changes) => {
+                await mediaRepository.update(selectedAsset.id, changes)
+                setReloadKey((current) => current + 1)
+              }}
+            />
+          </div>
+          <MediaPicker assets={assets} selectedId={selectedAsset.id} onSelect={(asset) => setSelectedId(asset.id)} />
+        </div>
+      ) : null}
     </>
   )
 }
